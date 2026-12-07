@@ -4,6 +4,9 @@ config_version=5
 config/name="ButtonFlow"
 run/main_scene="res://main.tscn"
 
+[autoload]
+ButtonRender="*res://button_render.tscn"
+
 [display]
 window/size/viewport_width=420
 window/size/viewport_height=780
