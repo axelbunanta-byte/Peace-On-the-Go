@@ -1,32 +1,94 @@
 extends Control
 
 const MODES = {
-	"Surge": "res://surge.tscn",
-	"Cascade": "res://cascade.tscn",
-	"Zen": "res://zen.tscn",
+	"Surge": {
+		"scene": "res://surge.tscn",
+		"font": preload("res://fonts/LiberationMono-Bold.ttf"),
+		"tutorial": "Tap 16 targets in 10 seconds to fill the charge bar.",
+	},
+	"Cascade": {
+		"scene": "res://cascade.tscn",
+		"font": preload("res://fonts/LiberationSans-Regular.ttf"),
+		"tutorial": "Swipe through falling targets to pop them. Keep your finger down to leave a trail. There’s no time limit.",
+	},
+	"Zen": {
+		"scene": "res://zen.tscn",
+		"font": preload("res://fonts/LiberationSerif-Regular.ttf"),
+		"tutorial": "Choose Pond or Beach, then hold a floating button for 3 seconds to see it burst.",
+	},
 }
+
+var menu: VBoxContainer
+var tutorial: VBoxContainer
+var tutorial_title: Label
+var instructions: Label
+var play: Button
+var back: Button
+var selected_scene: String
+var selected_button: Button
 
 func _ready() -> void:
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var menu := VBoxContainer.new()
+
+	menu = VBoxContainer.new()
 	menu.custom_minimum_size.x = 240
 	menu.add_theme_constant_override("separation", 14)
 	center.add_child(menu)
-
-	var title := Label.new()
-	title.text = "ButtonFlow"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 36)
-	menu.add_child(title)
+	menu.add_child(make_label("ButtonFlow", 36))
 
 	for mode_name in MODES:
 		var button := Button.new()
 		button.text = mode_name
 		button.custom_minimum_size.y = 56
 		menu.add_child(button)
-		button.pressed.connect(open_mode.bind(MODES[mode_name]))
+		button.pressed.connect(show_tutorial.bind(mode_name, button))
 
-func open_mode(path: String) -> void:
-	get_tree().change_scene_to_file(path)
+	tutorial = VBoxContainer.new()
+	tutorial.custom_minimum_size.x = 252
+	tutorial.add_theme_constant_override("separation", 14)
+	center.add_child(tutorial)
+	tutorial.hide()
+
+	tutorial_title = make_label("", 34)
+	tutorial.add_child(tutorial_title)
+	instructions = make_label("", 19)
+	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tutorial.add_child(instructions)
+
+	play = Button.new()
+	play.custom_minimum_size.y = 52
+	tutorial.add_child(play)
+	play.pressed.connect(func(): get_tree().change_scene_to_file(selected_scene))
+
+	back = Button.new()
+	back.text = "Main menu"
+	back.custom_minimum_size.y = 52
+	tutorial.add_child(back)
+	back.pressed.connect(return_to_menu)
+
+func make_label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+func show_tutorial(mode_name: String, button: Button) -> void:
+	var mode: Dictionary = MODES[mode_name]
+	selected_scene = mode.scene
+	selected_button = button
+	tutorial_title.text = mode_name
+	instructions.text = mode.tutorial
+	play.text = "Play " + mode_name
+	for control in [tutorial_title, instructions, play, back]:
+		control.add_theme_font_override("font", mode.font)
+	menu.hide()
+	tutorial.show()
+	play.grab_focus()
+
+func return_to_menu() -> void:
+	tutorial.hide()
+	menu.show()
+	selected_button.grab_focus()
