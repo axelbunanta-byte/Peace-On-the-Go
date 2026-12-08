@@ -5,8 +5,8 @@ signal tapped
 var consumed := false
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 29.0, Color("#45ebc4"), true, -1.0, true)
-	draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 48, Color("#126d68"), 2.0, true)
+	var texture: Texture2D = ButtonRender.get_texture()
+	draw_texture_rect(texture, Rect2(-36.0, -36.0, 72.0, 72.0), false, Color("#45ebc4"))
 
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_index: int) -> void:
 	if consumed or event.device == InputEvent.DEVICE_ID_EMULATION:

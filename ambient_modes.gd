@@ -21,9 +21,11 @@ var remaining := ROUND_SECONDS
 var popped := 0
 var round_label: Label
 var results: VBoxContainer
+var button_texture: Texture2D
 
 func _ready() -> void:
 	zen = name == &"zen"
+	button_texture = ButtonRender.get_texture()
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	var controls := HBoxContainer.new()
@@ -261,8 +263,8 @@ func _draw() -> void:
 		if not zen and cascade_theme == 2:
 			target_color = NEON_COLORS[target.neon]
 			draw_circle(target.pos, radius + 7.0, Color(target_color, 0.10))
-		draw_circle(target.pos, radius, Color(target_color, 0.24))
-		draw_arc(target.pos, radius, 0.0, TAU, 40, target_color, 2.0, true)
+		var half_extent := Vector2.ONE * radius * 1.24
+		draw_texture_rect(button_texture, Rect2(target.pos - half_extent, half_extent * 2.0), false, target_color)
 		if fill > 0.0:
 			draw_arc(target.pos, radius - 6.0, -PI / 2.0, -PI / 2.0 + TAU * fill, 40, color, 4.0, true)
 	for burst in bursts:
