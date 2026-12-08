@@ -11,6 +11,14 @@ script = ExtResource("1")
 one_shot = true
 wait_time = 10.0
 
+[node name="RespawnTimer" type="Timer" parent="."]
+one_shot = true
+wait_time = 0.075
+
+[node name="MilestoneTimer" type="Timer" parent="."]
+one_shot = true
+wait_time = 0.95
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Header" type="VBoxContainer" parent="HUD"]
@@ -26,6 +34,13 @@ horizontal_alignment = 1
 [node name="Charge" type="ProgressBar" parent="HUD/Header"]
 custom_minimum_size = Vector2(0, 28)
 mouse_filter = 2
+
+[node name="Milestone" type="Label" parent="HUD/Header"]
+custom_minimum_size = Vector2(0, 34)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.271, 0.922, 0.769, 1)
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 1
 
 [node name="Result" type="CenterContainer" parent="HUD"]
 anchor_right = 1.0

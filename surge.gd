@@ -3,11 +3,19 @@ extends Node2D
 const TARGET = preload("res://target.tscn")
 const REQUIRED_TAPS := 16
 const ROUND_SECONDS := 10.0
+const MILESTONE_MESSAGES := {
+	4: "Good!",
+	8: "Amazing!",
+	12: "Outstanding!",
+}
 
 @onready var targets: Node2D = $Targets
 @onready var deadline: Timer = $Deadline
 @onready var clock: Label = $HUD/Header/Clock
 @onready var charge: ProgressBar = $HUD/Header/Charge
+@onready var milestone: Label = $HUD/Header/Milestone
+@onready var respawn_timer: Timer = $RespawnTimer
+@onready var milestone_timer: Timer = $MilestoneTimer
 @onready var result: CenterContainer = $HUD/Result
 @onready var message: Label = $HUD/Result/Actions/Message
 @onready var play: Button = $HUD/Result/Actions/Play
@@ -22,6 +30,8 @@ func _ready() -> void:
 	message.text = "Tap to charge"
 	charge.max_value = REQUIRED_TAPS
 	deadline.timeout.connect(func(): finish_round(false))
+	milestone_timer.timeout.connect(clear_milestone)
+	respawn_timer.timeout.connect(spawn_target)
 	play.pressed.connect(start_round)
 	$HUD/Result/Actions/Menu.pressed.connect(
 		func(): get_tree().change_scene_to_file("res://main.tscn")
@@ -38,17 +48,20 @@ func start_round() -> void:
 	reward_audio.stop()
 	hits = 0
 	charge.value = 0
+	clear_milestone()
 	result.hide()
 	round_active = true
 	deadline.start(ROUND_SECONDS)
 	spawn_target()
 
 func spawn_target() -> void:
+	if not round_active or deadline.time_left <= 0.0:
+		return
 	var screen := get_viewport_rect().size
 	var target := TARGET.instantiate() as Area2D
 	target.position = Vector2(
 		randf_range(36.0, maxf(36.0, screen.x - 36.0)),
-		randf_range(130.0, maxf(130.0, screen.y - 52.0))
+		randf_range(160.0, maxf(160.0, screen.y - 52.0))
 	)
 	target.connect("tapped", register_hit)
 	targets.add_child(target)
@@ -61,15 +74,24 @@ func register_hit() -> void:
 		return
 	hits += 1
 	charge.value = hits
+	if MILESTONE_MESSAGES.has(hits):
+		milestone.text = MILESTONE_MESSAGES[hits]
+		milestone_timer.start()
 	if hits == REQUIRED_TAPS:
 		finish_round(true)
 		return
+	respawn_timer.start()
 	Input.vibrate_handheld(22)
-	spawn_target()
+
+func clear_milestone() -> void:
+	milestone_timer.stop()
+	milestone.text = ""
 
 func finish_round(won: bool) -> void:
 	round_active = false
 	deadline.stop()
+	respawn_timer.stop()
+	clear_milestone()
 	for target in targets.get_children():
 		target.queue_free()
 	if not won:
