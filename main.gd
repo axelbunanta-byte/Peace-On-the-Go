@@ -9,12 +9,12 @@ const MODES = {
 	"Cascade": {
 		"scene": "res://cascade.tscn",
 		"font": preload("res://fonts/LiberationSans-Regular.ttf"),
-		"tutorial": "Swipe through falling targets to pop them. Keep your finger down to leave a trail. There’s no time limit.",
+		"tutorial": "Swipe through falling targets in 60 seconds. Pop four in one swipe for a combo.",
 	},
 	"Zen": {
 		"scene": "res://zen.tscn",
 		"font": preload("res://fonts/LiberationSerif-Regular.ttf"),
-		"tutorial": "Choose Pond or Beach, then hold a floating button for 3 seconds to see it burst.",
+		"tutorial": "Choose Pond, Beach, or Desert, then hold a floating button for 3 seconds to pop it.",
 	},
 }
 
