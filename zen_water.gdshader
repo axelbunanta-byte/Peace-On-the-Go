@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform int scene_theme = 0;
+uniform bool cascade_style = false;
 uniform vec2 viewport_size = vec2(420.0, 780.0);
 uniform float elapsed = 0.0;
 uniform vec3 disturbances[8];
@@ -55,6 +56,9 @@ void fragment() {
 	vec2 scale = viewport_size / viewport_size.x;
 	vec2 p = uv * scale;
 	float t = elapsed;
+	if (cascade_style) {
+		t *= 1.65;
+	}
 	float ripple = 0.0;
 	for (int i = 0; i < 8; i++) {
 		vec3 touch = disturbances[i];
@@ -73,6 +77,9 @@ void fragment() {
 	} else if (scene_theme == 1) {
 		float swell = 0.023 * sin(t * 0.69) + 0.009 * sin(t * 1.37 + uv.x * 7.0);
 		float shoreline = 0.70 + 0.085 * sin(uv.x * 3.1 - 0.8) + swell;
+		if (cascade_style) {
+			shoreline -= (uv.x - 0.5) * 0.35;
+		}
 		float depth = uv.y - shoreline + (drift - 0.5) * 0.019 + ripple * 0.004;
 		float sand_grain = noise(p * 330.0) - 0.5;
 		vec3 sand = mix(vec3(0.46, 0.33, 0.22), vec3(0.76, 0.62, 0.43), smoothstep(0.0, 0.12, depth));
@@ -96,6 +103,14 @@ void fragment() {
 		color += (wave - 0.5) * vec3(0.14, 0.23, 0.24);
 		color += glint * vec3(0.28, 0.37, 0.34);
 		color += ripple * vec3(0.15, 0.24, 0.23);
+	}
+	if (cascade_style) {
+		float current = texture_field(vec2(p.x * 31.0 + p.y * 8.0, p.y * 7.0 - t * 0.86));
+		float streak = smoothstep(0.69, 0.91, current);
+		vec3 streak_color = scene_theme == 2 ? vec3(0.28, 0.16, 0.07) : vec3(0.16, 0.27, 0.28);
+		float mask = scene_theme == 2 ? smoothstep(0.37, 0.67, uv.y) : 1.0;
+		float edge = smoothstep(0.0, 0.18, uv.x) * smoothstep(0.0, 0.18, 1.0 - uv.x);
+		color = color * (0.66 + edge * 0.10) + streak * streak_color * mask;
 	}
 	COLOR = vec4(color, 1.0);
 }

@@ -10,9 +10,9 @@ var bubbles: Node2D
 var bubble_material: ShaderMaterial
 var bubble_delay := 0.1
 
-enum Theme { POND, BEACH, DESERT }
+enum ZenTheme { POND, BEACH, DESERT }
 
-var theme: int = Theme.POND
+var theme: int = ZenTheme.POND
 var targets: Array[Dictionary] = []
 var fingers: Dictionary = {}
 var bursts: Array[Dictionary] = []
@@ -165,10 +165,10 @@ func bounce_bubbles(first: Dictionary, second: Dictionary) -> void:
 
 func bubble_tint(uv: Vector2) -> Color:
 	match theme:
-		Theme.BEACH:
+		ZenTheme.BEACH:
 			var shore := 0.70 + 0.085 * sin(uv.x * 3.1 - 0.8)
 			return Color("#84cfc5").lerp(Color("#dfbd83"), smoothstep(shore - 0.025, shore + 0.025, uv.y))
-		Theme.DESERT:
+		ZenTheme.DESERT:
 			return Color("#d5c0a6").lerp(Color("#d88d52"), smoothstep(0.24, 0.69, uv.y))
 		_:
 			var sky := exp(-8.0 * (uv.x - 0.64) * (uv.x - 0.64))
@@ -265,8 +265,8 @@ func _draw() -> void:
 	for burst in bursts:
 		var age: float = burst.age
 		var point: Vector2 = burst.point
-		var gravity := 155.0 if theme == Theme.DESERT else 340.0
-		var spray_color := Color("#deb079") if theme == Theme.DESERT else Color("#d6faff")
+		var gravity := 155.0 if theme == ZenTheme.DESERT else 340.0
+		var spray_color := Color("#deb079") if theme == ZenTheme.DESERT else Color("#d6faff")
 		var alpha := 1.0 - age / 0.75
 		for velocity: Vector2 in burst.droplets:
 			var drop := point + velocity * age + Vector2(0.0, gravity * age * age * 0.5)
