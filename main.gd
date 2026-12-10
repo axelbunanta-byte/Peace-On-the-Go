@@ -1,20 +1,23 @@
 extends Control
 
 const MODES = {
-	"Surge": {
-		"scene": "res://surge.tscn",
-		"font": preload("res://fonts/LiberationMono-Bold.ttf"),
-		"tutorial": "Tap 16 targets in 10 seconds to fill the charge bar.",
+	"Zen": {
+		"scene": "res://zen.tscn",
+		"font": preload("res://fonts/LiberationSerif-Regular.ttf"),
+		"menu_label": "Zen · Hold and unwind",
+		"tutorial": "Choose Pond, Beach, or Desert, then hold a floating button for 3 seconds to pop it.",
 	},
 	"Cascade": {
 		"scene": "res://cascade.tscn",
 		"font": preload("res://fonts/LiberationSans-Regular.ttf"),
+		"menu_label": "Cascade · Swipe and chain",
 		"tutorial": "Swipe through falling targets in 60 seconds. Pop four in one swipe for a combo.",
 	},
-	"Zen": {
-		"scene": "res://zen.tscn",
-		"font": preload("res://fonts/LiberationSerif-Regular.ttf"),
-		"tutorial": "Choose Pond, Beach, or Desert, then hold a floating button for 3 seconds to pop it.",
+	"Surge": {
+		"scene": "res://surge.tscn",
+		"font": preload("res://fonts/LiberationMono-Bold.ttf"),
+		"menu_label": "Surge · Race the clock",
+		"tutorial": "Tap 16 targets in 10 seconds to fill the charge bar.",
 	},
 }
 
@@ -36,11 +39,11 @@ func _ready() -> void:
 	menu.custom_minimum_size.x = 240
 	menu.add_theme_constant_override("separation", 14)
 	center.add_child(menu)
-	menu.add_child(make_label("ButtonFlow", 36))
+	menu.add_child(make_label("Peace on the Go", 36))
 
 	for mode_name in MODES:
 		var button := Button.new()
-		button.text = mode_name
+		button.text = MODES[mode_name].menu_label
 		button.custom_minimum_size.y = 56
 		menu.add_child(button)
 		button.pressed.connect(show_tutorial.bind(mode_name, button))
